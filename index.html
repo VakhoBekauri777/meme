@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MOOOO VIRUS ACTIVATED</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      user-select: none !important;
+    }
+    #main {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .glitch {
+      font-size: 6vw;
+      color: #f00;
+      text-shadow:
+        -2px -2px 0 #fff,
+        2px -2px 0 #fff,
+        -2px 2px 0 #fff,
+        2px 2px 0 #fff,
+        -4px -4px 10px #f00,
+        4px -4px 10px #f00,
+        -4px 4px 10px #f00,
+        4px 4px 10px #f00
+    }
+    .system-msg {
+      font-size: min(3vw,40pt);
+      color:#fffa; background:#222a; padding:.5em; border-radius:.5em; margin-top:.5em
+    }
+    .countdown {font-size:min(3vw,30pt);margin-top:.5em}
+    .matrix {position:absolute;top:-20vh;width:100vw;height:auto;font-size:min(3vw,30pt);color:#1f1}
+    .cows {position:absolute;width:100vw;height:auto;font-size:min(3vw,30pt)}
+    .glitch-overlay {position:absolute;width:100vw;height:auto;background:#f002;pointer-events:none}
+    @media (max-width:600px) {.glitch{font-size:min(12vw,32pt)}.system-msg,.countdown{font-size:min(7vw,24pt)}}
+    /* Hide browser controls */
+    ::-webkit-scrollbar {display:none;}
+    body::-webkit-scrollbar {display:none;}
+    *::-webkit-scrollbar {display:none;}
+    
+</style>
+</head>
+<body>
+<div id="main">
+   <div class="glitch">MOOOO VIRUS ACTIVATED</div>
+   <div class="system-msg">SYSTEM COMPROMISED<br>RESTART REQUIRED</div>
+   <div class="countdown"></div>
+   <canvas class="matrix"></canvas>
+   <div class="cows"></div>
+   <div class="glitch-overlay"></div>
+</div>
+
+<script>
+// -- BASE64 COW SOUNDS --
+const cowSounds = [
+'data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YYwAAAD//wB//wB//wB//wB//wB//wB//wB//wB//wB//wB//wB//wA=',
+'data...'
+];
+
+// -- PLAY LOUD COW SOUNDS ON LOOP --
+let audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+let gainNode = audioCtx.createGain();
+gainNode.gain.value = .99; // MAX VOLUME
+gainNode.connect(audioCtx.destination);
+
+function playCowSound() {
+ let soundUrl = cowSounds[Math.floor(Math.random()*cowSounds.length)];
+ fetch(soundUrl)
+   .then(r=>r.arrayBuffer())
+   .then(b=>audioCtx.decodeAudioData(b))
+   .then(buf=>{
+     let src = audioCtx.createBufferSource();
+     src.buffer = buf;
+     src.connect(gainNode);
+     src.start();
+     src.onended=playCowSound
+   });
+}
+playCowSound();
+
+// -- FULLSCREEN MODE --
+function goFullscreen() {
+ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+ else if(document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+ else if(document.body.msRequestFullscreen) document.body.msRequestFullscreen();
+}
+goFullscreen();
+
+// -- BLOCK ALL CLOSE ATTEMPTS & SPAWN NEW WINDOWS --
+window.onbeforeunload = function(e){
+ setTimeout(()=>window.open(location.href,'_blank'),'moo')
+ return "MOOOO! You can't escape the cow virus!"
+}
+
+// -- DISABLE KEYBOARD SHORTCUTS --
+document.addEventListener('keydown', function(e){
+ e.preventDefault()
+ // Try to block closing shortcuts
+ if((e.ctrlKey && (e.key=='W'||e.key=='R')) || (e.altKey && e.key=='F4') || e.key=='Escape'){
+   setTimeout(()=>window.open(location.href,'_blank'),'moo')
+ }
+ return false
+}, true);
+
+// -- BLOCK RIGHT CLICK & TEXT SELECTION --
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('selectstart', e => e.preventDefault());
+
+// -- OVERRIDE BROWSER HISTORY NAVIGATION --
+history.pushState(null,null,location.href)
+window.onpopstate=function(){history.go(1)}
+
+// -- VISUAL CHAOS EFFECTS --
+const cowsDiv=document.querySelector('.cows');
+setInterval(()=>{
+ cowsDiv.innerHTML='';
+ for(let i=0;i<Math.random()*50+20;i++){
+   let cow=document.createElement('span');
+   cow.textContent='🐄';
+   cow.style.position='absolute';
+   cow.style.left=Math.random()*100+'vw';
+   cow.style.top=Math.random()*100+'vh';
+   cowsDiv.appendChild(cow);
+ }
+},200);
+
+const glitchOverlay=document.querySelector('.glitch-overlay');
+setInterval(()=>{
+ glitchOverlay.style.background=`rgba(${Math.random()*255},${Math.random()*255},${Math.random()*255},${Math.random()*.7})`
+ glitchOverlay.style.transform=`scale(${1+Math.sin(Date.now()/200)*.05})`
+},50);
+
+// Matrix code rain effect
+const matrixCanvas=document.querySelector('.matrix');
+matrixCanvas.width=window.innerWidth*2,matrixCanvas.height=window.innerHeight*2
+let ctx=matrixCanvas.getContext('2d'),cols=Math.floor(matrixCanvas.width/20),ypos=Array(cols).fill(1)
+function drawMatrix(){
+ ctx.fillStyle='#000a';ctx.fillRect(0,0,matrixCanvas.width,matrixCanvas.height)
+ ctx.font='18pt monospace'
+ for(let i=0;i<cols;i++){
+   let txt=Math.round(Math.random())?'M':'O'
+   ctx.fillStyle='#1f1'
+   ctx.fillText(txt,i*20,ypos[i]*20)
+   
+ ypos[i]=ypos[i]>matrixCanvas.height/20?0:ypos[i]+1
+ }
+ requestAnimationFrame(drawMatrix)
+}drawMatrix()
+
+// Random screen flashing & zoom in/out effects
+setInterval(()=>{
+ document.body.style.backgroundColor=`rgb(${Math.random()*255},${Math.random()*255},${Math.random()*255})`
+ document.body.style.transform=`scale(${1+Math.sin(Date.now()/500)*.03})`
+},80)
+
+// Fake system messages & countdown timer that resets on close attempt
+let countdownSecs=60,timerEl=document.querySelector('.countdown')
+function updateCountdown(){
+ timerEl.textContent=`Restart required in ${countdownSecs}s`
+ countdownSecs--
+ if(countdownSecs<=0){
+   timerEl.textContent='Restarting...'
+ }else{
+ setTimeout(updateCountdown,1000)
+ }
+}
+updateCountdown()
+
+// Mobile-specific disruption (vibration API etc.)
+if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+ window.screen.orientation.lock('portrait').catch(()=>{})
+ setInterval(()=>navigator.vibrate([200,100]),300)
+}
+
+// Redundant backup script loader in case main script fails (not shown here)
+
+</script>
+
+<!-- Add more redundant scripts here as needed -->
+
+</body></html>
